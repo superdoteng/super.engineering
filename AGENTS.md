@@ -89,7 +89,7 @@ The task and the result the user needs.
 
 Write a specific title that names the symptom or goal, such as
 `Chat pane goes blank after splitting the view`. Do not add prefixes like `[Bug]`;
-the issue type already classifies it.
+triage sets the issue type.
 
 ## Privacy and authorization
 
@@ -146,24 +146,26 @@ gh issue comment 123 --repo superdoteng/super.engineering --body-file /absolute/
 Write the draft to a file and review the complete title and body before submission.
 Do not put sensitive content in command arguments or command substitution.
 
-Only after the user has authorized reporting, and any potentially sensitive content
-has received the separate approval described above, submit the reviewed file. Replace
-the file path and title with the reviewed values. For a bug:
+After the privacy review and required approval, submit the reviewed bug report or
+feature request once. Leave type and labels to triage.
 
 ```sh
-gh issue create --repo superdoteng/super.engineering --type Bug \
-  --title 'Reviewed bug title' --body-file /absolute/path/to/reviewed-report.md
+gh issue create --repo superdoteng/super.engineering \
+  --title 'Reviewed title' --body-file /absolute/path/to/reviewed-report.md
 ```
 
-For a feature request:
+Return the issue URL. If the command errors, times out, or returns no URL, GitHub may
+already have created the issue. Check the signed-in author's recent reports, including
+closed issues:
 
 ```sh
-gh issue create --repo superdoteng/super.engineering --type Feature \
-  --title 'Reviewed feature title' --body-file /absolute/path/to/reviewed-report.md
+gh issue list --repo superdoteng/super.engineering --author @me \
+  --state all --limit 20 --json createdAt,title,body,url
 ```
 
-Use only the appropriate command. Return the created issue URL to the user. Do not
-submit test issues. If `--type` is rejected because of permissions,
-submit the same reviewed file without it and tell the user. If anything else fails,
-keep the draft and report the failure; never change the destination or skip the
-privacy review.
+Compare the submission time, title, and body with the reviewed draft. If the report is
+there, return its URL. If the result is inconclusive, keep the draft and tell the user
+submission is unconfirmed. Check again later. Do not rerun `gh issue create` or use
+`--recover` after an uncertain result.
+
+Do not submit test issues. Never change the destination or skip the privacy review.
